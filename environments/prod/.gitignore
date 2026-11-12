@@ -1,0 +1,16 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Variables locales
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Configuration locale
+.terraformrc
+terraform.rc
