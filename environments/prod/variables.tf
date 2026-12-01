@@ -14,3 +14,16 @@ variable "location" {
   type        = string
   default     = "francecentral"
 }
+
+
+variable "postgresql_admin_login" {
+  description = "Identifiant administrateur PostgreSQL"
+  type        = string
+  default     = "traveladmin"
+}
+
+variable "postgresql_admin_password" {
+  description = "Mot de passe administrateur PostgreSQL"
+  type        = string
+  sensitive   = true
+}
