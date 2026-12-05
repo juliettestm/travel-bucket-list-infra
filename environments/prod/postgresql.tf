@@ -1,4 +1,4 @@
-
+# Création du serveur PostgreSQL Flexible Server sur Azure
 resource "azurerm_postgresql_flexible_server" "main" {
   name                = "travel-bucket-list-db-26"
   resource_group_name = azurerm_resource_group.main.name
@@ -32,6 +32,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
   }
 }
 
+# Création de la base de données "travel" sur le serveur PostgreSQL
 resource "azurerm_postgresql_flexible_server_database" "travel" {
   name      = "travel"
   server_id = azurerm_postgresql_flexible_server.main.id

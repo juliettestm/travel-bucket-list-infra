@@ -1,3 +1,4 @@
+# Configuration générale de Terraform
 terraform {
   required_version = ">= 1.16.0"
 
@@ -9,6 +10,7 @@ terraform {
   }
 }
 
+# Configuration du fournisseur Azure
 provider "azurerm" {
   features {}
 

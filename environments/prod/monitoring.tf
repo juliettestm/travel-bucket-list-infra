@@ -1,3 +1,4 @@
+# Création d'un espace de travail Log Analytics pour centraliser les journaux de l'application et assurer le suivi de son activité.
 resource "azurerm_log_analytics_workspace" "app" {
   name                = "law-travel-bucket-list-prod"
   location            = azurerm_resource_group.main.location
@@ -13,6 +14,7 @@ resource "azurerm_log_analytics_workspace" "app" {
   }
 }
 
+# Création d'une alerte Azure Monitor permettant de détecter les erreurs HTTP 5xx retournées par l'application.
 resource "azurerm_monitor_metric_alert" "http_5xx" {
   count = var.container_image == "" ? 0 : 1
 
@@ -45,6 +47,7 @@ resource "azurerm_monitor_metric_alert" "http_5xx" {
   }
 }
 
+# Création d'une alerte Azure Monitor permettant de détecter une dégradation des performances lorsque le temps de réponse moyen dépasse 2 secondes.
 resource "azurerm_monitor_metric_alert" "response_time" {
   count = var.container_image == "" ? 0 : 1
 
@@ -71,6 +74,7 @@ resource "azurerm_monitor_metric_alert" "response_time" {
   }
 }
 
+# Création d'une alerte Azure Monitor permettant de surveiller la consommation mémoire du conteneur et de détecter les dépassements du seuil de 80 %.
 resource "azurerm_monitor_metric_alert" "memory_usage" {
   count = var.container_image == "" ? 0 : 1
 
@@ -97,6 +101,7 @@ resource "azurerm_monitor_metric_alert" "memory_usage" {
   }
 }
 
+# Création d'un tableau de bord Azure Workbook permettant de visualiser les journaux de l'application, de suivre son activité et de faciliter le diagnostic des incidents.
 resource "azurerm_application_insights_workbook" "app" {
   count = var.container_image == "" ? 0 : 1
 

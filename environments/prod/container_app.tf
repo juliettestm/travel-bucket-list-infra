@@ -1,8 +1,10 @@
+# Définition des variables locales permettant de générer le nom du registre de conteneurs et l'URL de connexion à la base de données PostgreSQL.
 locals {
   container_registry_name = "travel${lower(replace(var.subscription_id, "-", ""))}"
   database_url            = "postgresql+psycopg://${urlencode(var.postgresql_admin_login)}:${urlencode(var.postgresql_admin_password)}@${azurerm_postgresql_flexible_server.main.fqdn}:5432/${azurerm_postgresql_flexible_server_database.travel.name}?sslmode=require"
 }
 
+# Création d'un registre Azure Container Registry (ACR) pour stocker les images Docker de l'application.
 resource "azurerm_container_registry" "app" {
   name                = local.container_registry_name
   resource_group_name = azurerm_resource_group.main.name
@@ -17,12 +19,14 @@ resource "azurerm_container_registry" "app" {
   }
 }
 
+# Création d'une identité managée permettant à l'application de s'authentifier auprès des services Azure sans identifiants stockés.
 resource "azurerm_user_assigned_identity" "container_app_acr" {
   name                = "id-travel-bucket-list-acr-pull"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
 }
 
+# Attribution du rôle AcrPull à l'identité managée afin de lui permettre de télécharger les images Docker depuis ACR.
 resource "azurerm_role_assignment" "container_app_acr_pull" {
   scope                = azurerm_container_registry.app.id
   role_definition_name = "AcrPull"
@@ -31,6 +35,7 @@ resource "azurerm_role_assignment" "container_app_acr_pull" {
   skip_service_principal_aad_check = true
 }
 
+# Création de l'environnement Azure Container Apps pour héberger l'application et centraliser ses journaux dans Log Analytics.
 resource "azurerm_container_app_environment" "main" {
   name                       = "cae-travel-bucket-list-prod"
   resource_group_name        = azurerm_resource_group.main.name
@@ -40,6 +45,7 @@ resource "azurerm_container_app_environment" "main" {
   log_analytics_workspace_id = azurerm_log_analytics_workspace.app.id
 }
 
+# Déploiement conditionnel de l'application Travel Bucket List sur Azure Container Apps à partir d'une image Docker.
 resource "azurerm_container_app" "web" {
   count = var.container_image == "" ? 0 : 1
 

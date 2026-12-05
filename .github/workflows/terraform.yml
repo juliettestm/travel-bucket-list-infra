@@ -1,5 +1,6 @@
 name: Terraform CI
 
+# Événements qui déclenchent automatiquement le workflow
 on:
   push:
   pull_request:
@@ -8,29 +9,31 @@ on:
 permissions:
   contents: read
 
+# Déclaration des jobs exécutés par le workflow
 jobs:
   terraform:
+    # Définition du job Terraform fmt and validate
     name: Terraform fmt and validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
       run:
         working-directory: environments/prod
-
+    # Définition des étapes du job
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
+       # Récupération du code source du dépôt pour l'exécution des étapes suivantes
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.16.0
-
+      # Vérification du formatage des fichiers Terraform
       - name: Check formatting
         run: terraform fmt -check
-
+      # Initialisation de Terraform sans backend Azure
       - name: Initialize providers without Azure backend
         run: terraform init -backend=false -input=false -lockfile=readonly
-
+      # Validation de la configuration Terraform
       - name: Validate configuration
         run: terraform validate -no-color

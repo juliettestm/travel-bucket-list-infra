@@ -3,6 +3,7 @@
 # FRANCE CENTRAL - Réseau de l'application
 # ============================================================
 
+# Création du réseau virtuel Azure (VNet) dans la région France Central afin d'isoler et de sécuriser les communications entre les différents services de l'application.
 resource "azurerm_virtual_network" "main" {
   name                = "vnet-travel-bucket-list-prod"
   location            = azurerm_resource_group.main.location
@@ -16,6 +17,7 @@ resource "azurerm_virtual_network" "main" {
   }
 }
 
+# Création d'un sous-réseau dédié à PostgreSQL avec délégation au service Azure Database for PostgreSQL et activation du point de terminaison de service Microsoft Storage.
 resource "azurerm_subnet" "postgresql" {
   name                 = "snet-postgresql-prod"
   resource_group_name  = azurerm_resource_group.main.name
@@ -37,6 +39,7 @@ resource "azurerm_subnet" "postgresql" {
   }
 }
 
+# Création d'un sous-réseau dédié à Azure Container Apps avec délégation nécessaire à l'hébergement de l'environnement de conteneurs.
 resource "azurerm_subnet" "container_apps" {
   name                 = "snet-container-apps-prod"
   resource_group_name  = azurerm_resource_group.main.name
@@ -60,11 +63,13 @@ resource "azurerm_subnet" "container_apps" {
 # DNS privé PostgreSQL
 # ============================================================
 
+# Création d'une zone DNS privée permettant de résoudre le nom de domaine du serveur PostgreSQL au sein du réseau virtuel Azure.
 resource "azurerm_private_dns_zone" "postgresql" {
   name                = "travel-bucket-list.postgres.database.azure.com"
   resource_group_name = azurerm_resource_group.main.name
 }
 
+# Association de la zone DNS privée au réseau virtuel afin de permettre aux ressources connectées de résoudre le serveur PostgreSQL via son adresse privée.
 resource "azurerm_private_dns_zone_virtual_network_link" "postgresql" {
   name                  = "postgresql-dns-link"
   resource_group_name   = azurerm_resource_group.main.name
