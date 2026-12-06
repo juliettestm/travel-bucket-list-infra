@@ -58,11 +58,7 @@ resource "azurerm_container_app_environment" "main" {
   })
 }
 
-<<<<<<< Updated upstream
 # Déploiement conditionnel de l'application Travel Bucket List sur Azure Container Apps à partir d'une image Docker.
-=======
-
->>>>>>> Stashed changes
 resource "azurerm_container_app" "web" {
   count = var.container_image == "" ? 0 : 1
 
