@@ -34,7 +34,7 @@ Le compte Storage actuellement déployé est `travelphotos1216b432`; le nom du r
 | VNet, deux sous-réseaux, NSG et entrée publique | VNet et deux sous-réseaux présents; NSG appliqué au sous-réseau PostgreSQL; ingress public managé Container Apps. |
 | Identité managée et RBAC | Identité affectée à Container Apps avec `AcrPull` sur ACR, `Storage Blob Data Contributor` sur le compte de photos et `Key Vault Secrets User` sur Key Vault. |
 | Azure Key Vault et secrets | Déployés. Le coffre contient `database-url` (URL PostgreSQL avec identifiants) et `flask-secret-key`; Container Apps les référence avec l'identité managée. L'identité Terraform a `Key Vault Secrets Officer` sur ce coffre. |
-| Tags `owner`, `project`, `environment` | Les ressources taguées utilisent `project`, `environment` et `managed_by`. Le tag obligatoire `owner` manque; vérifier aussi les ressources Azure qui ne prennent pas en charge les tags. |
+| Tags et gouvernance Azure Policy | Les tags `project`, `environment`, `owner`, `managed_by` et `contributor` sont centralisés dans Terraform et appliqués aux ressources compatibles. Une stratégie Azure Policy personnalisée, déployée par Terraform sur `rg-travel-bucket-list-prod`, audite la présence des quatre tags obligatoires. |
 | Trois alertes et tableau de bord | Les alertes 5xx, latence et mémoire sont déployées et activées. Le classeur `Travel Bucket List - Supervision` est créé. L'arrivée de journaux dans Log Analytics a été vérifiée. |
 | CI GitHub Actions | La CI applicative exécute des tests avec Docker Compose et PostgreSQL de test. La CI Terraform exécute `terraform fmt -check` et `terraform validate` sans accéder à Azure. Vérifier une première exécution réussie et configurer la protection de `main` dans les deux dépôts. |
 
@@ -42,7 +42,7 @@ La métrique Container Apps `ResponseTime` de l'alerte de latence peut être en 
 
 ## Organisation Terraform
 
-Les ressources de production sont dans `environments/prod/`, regroupées par domaine : réseau, sécurité réseau, stockage, PostgreSQL, Key Vault, Container Apps, supervision, variables, providers et outputs. Les ressources Azure de production sont déclarées dans Terraform.
+Les ressources de production sont dans `environments/prod/`, regroupées par domaine : réseau, sécurité réseau, stockage, PostgreSQL, Key Vault, Container Apps, supervision, gouvernance (`locals.tf` et `policy.tf`), variables, providers et outputs. Les ressources Azure de production et la stratégie Azure Policy du projet sont déclarées dans Terraform.
 
 Le backend distant est configuré dans `environments/prod/backend.tf` :
 
@@ -163,6 +163,28 @@ Pour faire tourner un secret, fournir sa nouvelle valeur via la variable d'envir
 4. Dans Azure Portal, vérifier le NSG `nsg-postgresql-prod` attaché à `snet-postgresql-prod`.
 5. Vérifier l'arrivée de journaux et l'affichage du classeur de supervision.
 
+## Gouvernance : tags et Azure Policy
+
+Les tags communs sont définis dans `environments/prod/locals.tf` et réutilisés par les ressources qui prennent en charge les étiquettes. Les valeurs sont :
+
+| Tag | Valeur / règle | Rôle |
+| --- | --- | --- |
+| `project` | `travel-bucket-list` | Identifier le projet |
+| `environment` | `prod` | Identifier l'environnement |
+| `managed_by` | `terraform` | Indiquer le mode de gestion |
+| `owner` | `Titouan` par défaut, `Juliette` pour certaines ressources applicatives | Identifier le responsable |
+| `contributor` | `Juliette, Titouan, Damia, Antoine` | Identifier les membres de l'équipe |
+
+Les ressources compatibles reçoivent les tags via `merge(local.common_tags, {...})`, ce qui permet de surcharger `owner` selon le responsable. Certains types de ressources Azure, comme les affectations RBAC, ne prennent pas en charge les tags.
+
+Le fichier `environments/prod/policy.tf` définit la stratégie personnalisée **Travel Bucket List - Required Tags** et son attribution **Travel Bucket List - Audit Required Tags** au groupe de ressources `rg-travel-bucket-list-prod`. Elle vérifie la présence des quatre tags obligatoires `environment`, `project`, `owner` et `managed_by` sur les ressources concernées.
+
+L'effet **Audit** signale les ressources non conformes dans Azure Policy sans bloquer leur création ni modifier automatiquement leurs tags. Cette stratégie s'ajoute aux attributions héritées de l'abonnement Azure for Students, notamment **Allowed resource deployment regions** et **ASC Default**.
+
+La première évaluation affichait **12 ressources conformes sur 16 (75 %)**. Quatre ressources ont ensuite été identifiées pour correction : l'environnement Container Apps, l'identité managée, la zone DNS privée PostgreSQL et son lien au VNet. Les tags manquants ont été ajoutés dans Terraform; le plan de correction indiquait `0 to add, 4 to change, 0 to destroy`. **Le taux final doit être lu dans Azure Policy après l'application des corrections et la réévaluation** : un plan seul ne démontre pas la conformité finale.
+
+Pour consulter le résultat : **Portail Azure > Policy > Compliance > Travel Bucket List - Audit Required Tags**. Le détail de la stratégie permet de voir les ressources conformes et non conformes ainsi que les tags manquants.
+
 ## CI et tests
 
 Le workflow de l'application, `travel-bucket-list-app/.github/workflows/ci.yml`, s'exécute sur `push` et `pull_request`. Il construit et lance l'application avec Docker Compose et PostgreSQL de test, attend une réponse HTTP, puis exécute :
@@ -227,15 +249,3 @@ terraform destroy
 ```
 
 Confirmer uniquement après avoir vérifié les ressources et les données concernées.
-
-## À terminer avant la remise
-
-- [ ] Ajouter une attribution Azure Policy (par exemple, imposer les tags).
-- [ ] Ajouter le tag `owner` là où le type de ressource le permet.
-
-- [ ] Vérifier une exécution réussie de la CI Terraform et conserver une preuve.
-- [ ] Protéger `main` et imposer les contrôles CI sur les pull requests dans les deux dépôts.
-- [ ] Vérifier qu'aucun secret n'est présent dans le code ou l'historique Git.
-- [ ] Vérifier établir l'estimation des coûts.
-- [ ] Ajouter dans `docs/` le rapport demandé avec diagrammes draw.io, règles NSG, choix techniques, captures, coûts, limites, liens des dépôts et instructions de déploiement/destruction.
-- [ ] Vérifier que les deux dépôts sont accessibles à l'enseignant.
