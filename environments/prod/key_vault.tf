@@ -17,11 +17,10 @@ resource "azurerm_key_vault" "app" {
   soft_delete_retention_days = 7
   purge_protection_enabled   = true
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Attribution du rôle Key Vault Secrets User à l'identité managée afin de permettre à l'application de lire les secrets du coffre.
@@ -37,7 +36,7 @@ resource "azurerm_role_assignment" "container_app_key_vault_secrets_user" {
 resource "azurerm_role_assignment" "terraform_key_vault_secrets_officer" {
   scope                = azurerm_key_vault.app.id
   role_definition_name = "Key Vault Secrets Officer"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = "772edba7-5b4f-4119-b086-b62c0c7e727c"
 }
 
 # Stockage de l'URL de connexion PostgreSQL dans Azure Key Vault afin de protéger les informations d'accès à la base de données.

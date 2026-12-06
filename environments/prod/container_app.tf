@@ -12,11 +12,10 @@ resource "azurerm_container_registry" "app" {
   sku                 = "Standard"
   admin_enabled       = false
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Juliette"
+    managed_by = "terraform"
+  })
 }
 
 # Création d'une identité managée permettant à l'application de s'authentifier auprès des services Azure sans identifiants stockés.
@@ -24,6 +23,9 @@ resource "azurerm_user_assigned_identity" "container_app_acr" {
   name                = "id-travel-bucket-list-acr-pull"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
+  tags = merge(local.common_tags, {
+    managed_by = "terraform"
+  })
 }
 
 # Attribution du rôle AcrPull à l'identité managée afin de lui permettre de télécharger les images Docker depuis ACR.
@@ -43,9 +45,24 @@ resource "azurerm_container_app_environment" "main" {
   infrastructure_subnet_id   = azurerm_subnet.container_apps.id
   logs_destination           = "log-analytics"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.app.id
+
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+    minimum_count         = 0
+    maximum_count         = 0
+  }
+
+  tags = merge(local.common_tags, {
+    managed_by = "terraform"
+  })
 }
 
+<<<<<<< Updated upstream
 # Déploiement conditionnel de l'application Travel Bucket List sur Azure Container Apps à partir d'une image Docker.
+=======
+
+>>>>>>> Stashed changes
 resource "azurerm_container_app" "web" {
   count = var.container_image == "" ? 0 : 1
 
@@ -53,6 +70,7 @@ resource "azurerm_container_app" "web" {
   resource_group_name          = azurerm_resource_group.main.name
   container_app_environment_id = azurerm_container_app_environment.main.id
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
 
   identity {
     type         = "UserAssigned"
@@ -136,9 +154,9 @@ resource "azurerm_container_app" "web" {
     azurerm_role_assignment.container_app_key_vault_secrets_user
   ]
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Juliette"
+    managed_by = "terraform"
+  })
 }
+

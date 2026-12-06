@@ -4,9 +4,8 @@ resource "azurerm_resource_group" "main" {
   name     = var.resource_group_name
   location = var.location
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }

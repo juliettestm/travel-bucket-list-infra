@@ -43,11 +43,10 @@ resource "azurerm_network_security_group" "postgresql" {
     destination_address_prefix = azurerm_subnet.postgresql.address_prefixes[0]
   }
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Association du NSG au sous-réseau PostgreSQL afin d'appliquer les règles de sécurité réseau définies.

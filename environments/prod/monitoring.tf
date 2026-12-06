@@ -7,11 +7,10 @@ resource "azurerm_log_analytics_workspace" "app" {
   retention_in_days   = 30
   daily_quota_gb      = 0.5
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Création d'une alerte Azure Monitor permettant de détecter les erreurs HTTP 5xx retournées par l'application.
@@ -40,11 +39,10 @@ resource "azurerm_monitor_metric_alert" "http_5xx" {
     }
   }
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Création d'une alerte Azure Monitor permettant de détecter une dégradation des performances lorsque le temps de réponse moyen dépasse 2 secondes.
@@ -67,11 +65,10 @@ resource "azurerm_monitor_metric_alert" "response_time" {
     threshold        = 2000
   }
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Création d'une alerte Azure Monitor permettant de surveiller la consommation mémoire du conteneur et de détecter les dépassements du seuil de 80 %.
@@ -94,11 +91,10 @@ resource "azurerm_monitor_metric_alert" "memory_usage" {
     threshold        = 858993459
   }
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Création d'un tableau de bord Azure Workbook permettant de visualiser les journaux de l'application, de suivre son activité et de faciliter le diagnostic des incidents.
@@ -154,9 +150,8 @@ resource "azurerm_application_insights_workbook" "app" {
     fallbackResourceIds = [lower(azurerm_log_analytics_workspace.app.id)]
   })
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }

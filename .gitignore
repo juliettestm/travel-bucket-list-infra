@@ -1,0 +1,42 @@
+
+# ==========================================
+# Terraform - Fichiers locaux et temporaires
+# ==========================================
+
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+
+# Variables sensibles
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Logs Terraform
+crash.log
+crash.*.log
+terraform.log
+
+# Ne pas ignorer les versions des providers
+!**/.terraform.lock.hcl
+
+# ==========================================
+# Fichiers locaux du projet
+# ==========================================
+
+environments/prod/postgres-skus.json
+environments/prod/postgres-skus-westeurope.json
+environments/prod/postgres-skus-northeurope.json
+environments/prod/plan-details.txt
+
+# Configuration locale
+.env
+.env.*
+!.env.example

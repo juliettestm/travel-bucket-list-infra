@@ -25,11 +25,10 @@ resource "azurerm_postgresql_flexible_server" "main" {
     azurerm_subnet_network_security_group_association.postgresql
   ]
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Création de la base de données "travel" sur le serveur PostgreSQL

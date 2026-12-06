@@ -10,11 +10,10 @@ resource "azurerm_virtual_network" "main" {
   resource_group_name = azurerm_resource_group.main.name
   address_space       = ["10.0.0.0/16"]
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Création d'un sous-réseau dédié à PostgreSQL avec délégation au service Azure Database for PostgreSQL et activation du point de terminaison de service Microsoft Storage.
@@ -67,6 +66,9 @@ resource "azurerm_subnet" "container_apps" {
 resource "azurerm_private_dns_zone" "postgresql" {
   name                = "travel-bucket-list.postgres.database.azure.com"
   resource_group_name = azurerm_resource_group.main.name
+  tags = merge(local.common_tags, {
+    managed_by = "terraform"
+  })
 }
 
 # Association de la zone DNS privée au réseau virtuel afin de permettre aux ressources connectées de résoudre le serveur PostgreSQL via son adresse privée.
@@ -76,5 +78,8 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgresql" {
   private_dns_zone_name = azurerm_private_dns_zone.postgresql.name
   virtual_network_id    = azurerm_virtual_network.main.id
   registration_enabled  = false
+  tags = merge(local.common_tags, {
+    managed_by = "terraform"
+  })
 }
 

@@ -18,11 +18,10 @@ resource "azurerm_storage_account" "photos" {
   shared_access_key_enabled       = false
   default_to_oauth_authentication = true
 
-  tags = {
-    project     = "travel-bucket-list"
-    environment = "prod"
-    managed_by  = "terraform"
-  }
+  tags = merge(local.common_tags, {
+    owner      = "Titouan"
+    managed_by = "terraform"
+  })
 }
 
 # Création d'un conteneur destiné à stocker les photos
